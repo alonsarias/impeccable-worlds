@@ -1,0 +1,9 @@
+{
+  "setup": "npm install",
+  "run": {
+    "web": {
+      "command": "npm run dev -- --port $MAINFRAME_PORT --strictPort",
+      "default": true
+    }
+  }
+}

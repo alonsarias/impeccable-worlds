@@ -19,5 +19,13 @@
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["vite.config.ts", "server", "shared", "api", "scripts", "data/worlds.json"]
+  "include": [
+    "vite.config.ts",
+    "server",
+    "shared",
+    "api",
+    "scripts",
+    "data/worlds.json",
+    "data/sitemap-lastmod.json"
+  ]
 }

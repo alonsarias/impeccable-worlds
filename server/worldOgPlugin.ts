@@ -12,6 +12,7 @@ import {
   worldKeyFromPathname,
   worldPath,
 } from "../shared/worldPath";
+import { loadSitemapLastmod } from "../shared/sitemapLastmod";
 
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -99,7 +100,18 @@ export function worldOgPlugin(options: {
           "VITE_SITE_URL is unset, so world pages omit absolute og:url and canonical",
         );
       }
-      if (!writeSitemap(dir, worlds, siteUrl)) {
+      const lastmodPath = path.join(root, "data", "sitemap-lastmod.json");
+      let lastmod;
+      try {
+        lastmod = loadSitemapLastmod(lastmodPath);
+      } catch (error) {
+        const reason =
+          error instanceof Error ? error.message : "invalid sitemap lastmod file";
+        throw new Error(
+          `data/sitemap-lastmod.json is missing or invalid (${reason}); run npm run sitemap:lastmod`,
+        );
+      }
+      if (!writeSitemap(dir, worlds, siteUrl, lastmod)) {
         this.warn(
           "VITE_SITE_URL is unset, so sitemap.xml was not written",
         );
@@ -181,17 +193,24 @@ function writeSitemap(
   outDir: string,
   worlds: readonly World[],
   siteUrl: string,
+  lastmod: ReturnType<typeof loadSitemapLastmod>,
 ): boolean {
   const origin = siteOrigin(siteUrl);
   if (!origin) return false;
-  const locs = [
-    `${origin}/`,
-    ...worlds.map((world) => `${origin}${worldPath(world, worlds)}`),
+  const entries: { loc: string; lastmod: string }[] = [
+    { loc: `${origin}/`, lastmod: lastmod.home },
+    ...worlds.map((world) => ({
+      loc: `${origin}${worldPath(world, worlds)}`,
+      lastmod: lastmod.worlds[world.id] ?? lastmod.home,
+    })),
   ];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...locs.map((loc) => `  <url><loc>${escapeXml(loc)}</loc></url>`),
+    ...entries.map(
+      (entry) =>
+        `  <url><loc>${escapeXml(entry.loc)}</loc><lastmod>${escapeXml(entry.lastmod)}</lastmod></url>`,
+    ),
     "</urlset>",
     "",
   ].join("\n");

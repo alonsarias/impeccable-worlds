@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "sitemap:lastmod": "node scripts/generate-sitemap-lastmod.mjs",
     "preview": "vite preview",
     "icons": "node scripts/generate-icons.mjs",
     "og": "node scripts/generate-og.mjs",

@@ -664,6 +664,15 @@ h1 {
   background: #fff;
   border: 1px solid #000;
   overflow: visible;
+  content-visibility: auto;
+}
+
+.grid:not(.layout-list) .card {
+  contain-intrinsic-size: auto 320px;
+}
+
+.grid.layout-list .card {
+  contain-intrinsic-size: auto 96px;
 }
 
 .canvas-frame {

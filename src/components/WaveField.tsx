@@ -1,15 +1,5 @@
 import { useEffect } from "react";
 
-function vantageFor(box: DOMRect): "far" | "mid" | "near" {
-  if (box.bottom < 0 || box.top > window.innerHeight) return "far";
-  const mid = window.innerHeight / 2;
-  const dist =
-    Math.abs(box.top + box.height / 2 - mid) / (window.innerHeight / 2);
-  if (dist < 0.22) return "near";
-  if (dist < 0.55) return "mid";
-  return "far";
-}
-
 function wavePath(width: number, height: number, columns: number) {
   const parts: string[] = [];
   const step = width / columns;
@@ -25,7 +15,7 @@ function wavePath(width: number, height: number, columns: number) {
   return parts.join(" ");
 }
 
-export function WaveField({ token = 0 }: { token?: number | string }) {
+export function WaveField() {
   useEffect(() => {
     const root = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -53,14 +43,9 @@ export function WaveField({ token = 0 }: { token?: number | string }) {
       }
     }
 
-    function markCards() {
-      document.querySelectorAll<HTMLElement>(".card").forEach((card) => {
-        card.dataset.vantage = vantageFor(card.getBoundingClientRect());
-      });
-    }
-
-    function onScroll() {
-      markCards();
+    let wallFrame = 0;
+    function updateWall() {
+      wallFrame = 0;
       if (reduce.matches) return;
       const shift = window.scrollY * 0.35;
       const wall = document.getElementById("wave-wall");
@@ -68,15 +53,16 @@ export function WaveField({ token = 0 }: { token?: number | string }) {
       root.style.setProperty("--wall-shift", `${shift}px`);
     }
 
+    function onScroll() {
+      if (wallFrame !== 0) return;
+      wallFrame = requestAnimationFrame(updateWall);
+    }
+
     density();
-    onScroll();
-    const io = new IntersectionObserver(onScroll, {
-      threshold: [0, 0.25, 0.5, 0.75, 1],
-    });
-    document.querySelectorAll(".card").forEach((card) => io.observe(card));
+    updateWall();
     const onResize = () => {
       density();
-      onScroll();
+      updateWall();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
@@ -86,12 +72,12 @@ export function WaveField({ token = 0 }: { token?: number | string }) {
     dprQuery.addEventListener("change", density);
 
     return () => {
-      io.disconnect();
+      if (wallFrame) cancelAnimationFrame(wallFrame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       dprQuery.removeEventListener("change", density);
     };
-  }, [token]);
+  }, []);
 
   return (
     <>

@@ -622,9 +622,7 @@ export function App() {
 
   return (
     <>
-      <WaveField
-        token={`${layout}-${sort}-${visible.length}-${visible[0]?.id ?? ""}`}
-      />
+      <WaveField />
       <div className="app">
         <div
           className="catalog"

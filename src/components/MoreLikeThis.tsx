@@ -9,7 +9,6 @@ import { useCardSource } from "../lib/useCardSource";
 import { activateOnSpace, preventSpaceScroll } from "../lib/activateOnSpace";
 import { shouldAllowNativeLink, worldPath } from "../lib/worldPath";
 import { CompareMark } from "./CompareMark";
-import { CanvasFrame } from "./WaveField";
 
 interface MoreLikeThisProps {
   world: World;
@@ -60,7 +59,6 @@ function SimilarCard({
         onKeyUp={(event) => activateOnSpace(event, () => onOpen(world.id))}
       >
         <div className="card-thumb">
-          <CanvasFrame />
           {image.src ? (
             <img
               src={responsive.src ?? image.src}

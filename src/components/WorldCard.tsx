@@ -16,7 +16,6 @@ import {
 } from "../lib/cardThumb";
 import { CompareMark } from "./CompareMark";
 import { StarMark } from "./StarMark";
-import { CanvasFrame } from "./WaveField";
 
 interface WorldCardProps {
   world: World;
@@ -54,7 +53,7 @@ export function WorldCard({
   const tier = displayValue(world.wellTier);
 
   return (
-    <article className="card" data-vantage="far">
+    <article className="card">
       <a
         className="card-main"
         href={worldPath(world, catalog)}
@@ -69,7 +68,6 @@ export function WorldCard({
         }
       >
         <div className="card-thumb">
-          <CanvasFrame />
           {image.src ? (
             <img
               src={responsive.src ?? image.src}
